@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>還款追蹤</title>
+<style>
+:root{--bg:#EDF1F3;--card:#fff;--ink:#1B2A33;--mut:#66787F;--line:#D9E1E5;--pri:#1F5F8B;--ok:#12805C;--warn:#B7791F;--late:#C2392B;--soft:#E3EBF0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A20;--card:#17252D;--ink:#E8EFF2;--mut:#8FA2AD;--line:#26363F;--pri:#6DB3E0;--ok:#3CC48E;--warn:#E0A93B;--late:#F0705F;--soft:#203039}}
+:root[data-theme="dark"]{--bg:#0F1A20;--card:#17252D;--ink:#E8EFF2;--mut:#8FA2AD;--line:#26363F;--pri:#6DB3E0;--ok:#3CC48E;--warn:#E0A93B;--late:#F0705F;--soft:#203039}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+.top{background:var(--card);border-radius:14px;padding:18px 18px 14px;border:1px solid var(--line)}
+.top h1{margin:0;font-size:15px;font-weight:600;color:var(--mut)}
+.big{font-size:38px;font-weight:700;letter-spacing:-.5px;margin:2px 0 10px}
+.two{display:flex;gap:10px}.two div{flex:1;background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.two b{display:block;font-size:18px;color:var(--ink)}.two .late b{color:var(--late)}
+.un{margin:10px 0 0;font-size:13px;color:var(--mut)}
+.hsbc{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.hsbc p{margin:0 0 8px;font-size:14px}.hsbc p.sm{font-size:13px;color:var(--mut)}.hsbc b{font-size:15px}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri);border-radius:5px}
+.tabs{display:flex;gap:8px;margin:16px 0 10px}
+.tabs{flex-wrap:wrap}.tabs button{flex:1 1 18%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600}
+.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.chips button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:inherit;font-size:14px}
+.chips button.on{border-color:var(--pri);color:var(--pri);font-weight:600}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.day.now{border-color:var(--late)}
+.day header{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 6px;border-bottom:1px solid var(--line)}
+.dt{font-weight:700;font-size:17px}.wd{font-size:13px;color:var(--mut)}.day.now .dt{color:var(--late)}
+.it{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px dashed var(--line)}
+.it:last-of-type{border-bottom:0}
+.ck{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--mut);background:transparent;color:#fff;font-size:20px;line-height:1;padding:0}
+.it.ok .ck{background:var(--ok);border-color:var(--ok)}.ck:disabled{opacity:.9}
+.nm{flex:1;min-width:0}.nm small{display:block;font-size:12px;color:var(--mut)}.nm .late{color:var(--late);font-style:normal;font-weight:600}.nm .td{color:var(--warn);font-style:normal;font-weight:600}
+.it.ok .nm,.it.ok>b{color:var(--mut)}
+.day footer{padding:8px 14px;background:var(--soft);font-size:13px;color:var(--mut);display:flex;justify-content:space-between}
+.day footer b{color:var(--ink);font-size:15px}
+.more{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--pri);font:inherit;font-weight:600}
+.empty{padding:18px;text-align:center;color:var(--mut)}
+.grp{margin:14px 2px 6px;font-size:14px;font-weight:600;color:var(--mut)}.pay{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--pri);background:transparent;color:var(--pri);font:inherit;font-size:14px;font-weight:600}.pf{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--soft)}.pf input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}.pf .a{flex:1 1 140px}.pf .dd{flex:1 1 140px}.pf button{padding:8px 12px;border-radius:8px;border:1px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:600}.pf button.g{background:transparent;color:var(--pri)}.rc{padding:6px 14px 8px;font-size:12px;color:var(--mut)}.rc button{border:0;background:none;color:var(--late);font-size:14px;padding:0 6px}.mc{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.extra-note{margin:8px 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:13px;color:var(--mut)}.notifybar{display:flex;align-items:center;gap:10px;margin:10px 0 12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}.notifybar span{flex:1;font-size:13px;color:var(--mut)}.notifybar button{padding:8px 12px;border-radius:8px;border:1px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:600}.exrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px dashed var(--line)}.exrow:last-child{border-bottom:0}.exrow .nm{flex:1;min-width:0}.exrow small{display:block;font-size:12px;color:var(--mut)}.exrow.ok .nm,.exrow.ok>b{color:var(--mut)}.exrow .ck{width:34px;height:34px}.exbalance{padding:12px 14px;border-bottom:1px solid var(--line)}.exbalance p{margin:0 0 5px;font-size:14px}.exbalance .sm{font-size:12px;color:var(--mut)}.exform{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;background:var(--soft)}.exform input{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}.exform .a,.exform .dd{flex:1 1 130px}.exform button{padding:8px 12px;border-radius:8px;border:1px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:600}.exlog{padding:6px 14px 8px;font-size:12px;color:var(--mut)}.exlog button{border:0;background:none;color:var(--late);font-size:14px;padding:0 6px}.mt{flex:1;min-width:0}.mt p{margin:0 0 6px;font-size:14px}.mt p.sm{font-size:13px;color:var(--mut)}
+button{cursor:pointer}button:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+
+.trend{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.trend-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.trend-head h2{font-size:17px;margin:0}
+.trend-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.trend-controls button,.trend-controls select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}.trend-controls button.on{background:var(--pri);color:white;border-color:var(--pri)}
+.trend-total{font-size:13px;color:var(--mut);margin:4px 0 10px}.trend-total b{font-size:22px;color:var(--ink);margin-left:6px}.trend-svg{width:100%;height:auto;display:block;overflow:visible}.trend-grid{stroke:var(--line);stroke-width:1}.trend-bar{fill:var(--pri);opacity:.82}.trend-label{fill:var(--mut);font-size:11px}.trend-value{fill:var(--ink);font-size:11px;font-weight:600}.trend-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}.trend-table td,.trend-table th{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right}.trend-table td:first-child,.trend-table th:first-child{text-align:left}.trend-table th{color:var(--mut);font-weight:600}.trend-note{font-size:12px;color:var(--mut);margin-top:12px}
+.query-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.query-card h2{font-size:17px;margin:0 0 8px}.query-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.query-dates label{font-size:13px;color:var(--mut)}.query-dates input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:inherit}.query-total{font-size:13px;color:var(--mut)}.query-total b{display:block;font-size:30px;color:var(--ink);margin:3px 0 10px}.query-meta{font-size:13px;color:var(--mut);margin-top:10px}.query-list{margin-top:12px;border-top:1px solid var(--line)}.query-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}.query-row span:last-child{font-weight:700;white-space:nowrap}
+
+.manage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}.manage h3{font-size:16px;margin:0 0 8px}.manage p{font-size:12px;color:var(--mut);margin:0 0 10px}.manage-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.field-label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut);min-width:0}.field-label input{margin-top:0}.field-label:has(input[type="date"]){min-width:0}.manage-grid input,.manage-grid select{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}.manage-grid .wide{grid-column:1/-1}.manage button{padding:10px 12px;border:1px solid var(--pri);border-radius:8px;background:var(--pri);color:white;font:inherit;font-weight:600}.manage .secondary{background:transparent;color:var(--pri)}.edit{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--pri);padding:5px 8px;font:inherit;font-size:12px;flex:none}.del{border:1px solid #D9A5A0;border-radius:8px;background:transparent;color:var(--late);padding:5px 8px;font:inherit;font-size:12px;flex:none}.query-row .del{padding:3px 7px}.manage-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cloudbar{margin:10px 0;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cloudbar .status{flex:1;min-width:150px;font-size:13px;color:var(--mut)}
+.cloudbar input{min-width:0;flex:1 1 130px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.cloudbar button{padding:9px 12px;border:1px solid var(--pri);border-radius:8px;background:var(--pri);color:white;font:inherit;font-weight:600}
+.cloudbar button.secondary{background:transparent;color:var(--pri)}
+#lock:empty{display:none}#lock{margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;color:var(--mut)}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head><body><div class="wrap">
+<div class="top"><h1>目前還剩多少</h1><div class="big" id="rem"></div>
+<div class="two"><div class="late">逾期未繳<b id="late"></b></div><div>本月還要繳<b id="mon"></b></div></div>
+<p class="un" id="un"></p></div>
+<div class="cloudbar" id="cloudBar">
+ <span class="status" id="cloudStatus">雲端同步：尚未登入</span>
+ <button id="cloudGoogle">使用 Google 帳號登入／同步</button>
+ <button id="cloudLogout" class="secondary" style="display:none">登出</button>
+</div>
+<div id="lock"></div>
+<div class="hsbc" id="hs"></div>
+<div class="tabs"><button id="t0">待繳</button><button id="t1">已繳</button><button id="t2">未約定</button><button id="t3">繳費<br>提醒</button><button id="t4">趨勢圖</button><button id="t5">累積查詢</button></div>
+<div class="chips" id="chips"></div>
+<div id="list"></div></div>
+<script>
+// 第一次使用前，請將 Firebase Console 的 Web App 設定貼在下方；設定步驟見 README.md。
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyARaTIUENCx1d-57i-TBQv3QX8i5e6ob8I",
+  authDomain: "bear-b3ca4.firebaseapp.com",
+  projectId: "bear-b3ca4",
+  storageBucket: "bear-b3ca4.firebasestorage.app",
+  messagingSenderId: "271703699962",
+  appId: "1:271703699962:web:e4f21b5896f5c90b007443"
+};
+</script>
+<script>
+let C,SEED;
+const $=s=>document.querySelector(s);
+const fmt=n=>"NT$"+n.toLocaleString("en-US");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=iso(new Date());
+const dn=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const roc=s=>(+s.slice(0,4)-1911)+"/"+s.slice(5,7)+"/"+s.slice(8);
+const wk=s=>"日一二三四五六"[new Date(dn(s)*864e5).getUTCDay()];
+let R=[];
+let paid=null,dbDoc=null,tab=0,flt=-1,shown=10;
+let userRecordsLoaded=false;
+let extraPaid={},extraLogs={},extraOpen=false,notifyOn=false,extraNotified={};
+try{paid=JSON.parse(localStorage.getItem("paid_v1"))}catch(e){}
+try{extraPaid=JSON.parse(localStorage.getItem("extra_paid_v1"))||{};extraLogs=JSON.parse(localStorage.getItem("extra_logs_v1"))||{};extraNotified=JSON.parse(localStorage.getItem("extra_notified_v1"))||{};notifyOn=localStorage.getItem("extra_notify_v1")==="1"}catch(e){}
+
+let ready=false,seedStr=null,synced=false,XM={name:"",total:0},STARS=[],STARN={};
+let cloudUser=null,cloudDoc=null,cloudUnsub=null,cloudReady=false,applyingCloud=false;
+function snapshotData(){return {paid:paid,up:up,extraPaid:extraPaid,extraLogs:extraLogs,extraNotified:extraNotified,notifyOn:notifyOn,R:R,U:U,EXTRA:EXTRA,C:C,TOT:TOT,UTOT:UTOT,UALL:UALL,v:3,seed:seedStr||null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};}
+function save(){
+ try{localStorage.setItem("user_records_v1",JSON.stringify({R:R,U:U,EXTRA:EXTRA,C:C,TOT:TOT,UTOT:UTOT,UALL:UALL}));localStorage.setItem("paid_v1",JSON.stringify(paid));localStorage.setItem("up_v1",JSON.stringify(up));localStorage.setItem("extra_paid_v1",JSON.stringify(extraPaid));localStorage.setItem("extra_logs_v1",JSON.stringify(extraLogs));localStorage.setItem("extra_notified_v1",JSON.stringify(extraNotified));localStorage.setItem("extra_notify_v1",notifyOn?"1":"0")}catch(e){}
+ if(cloudDoc&&cloudReady&&!applyingCloud){cloudDoc.set(snapshotData()).catch(e=>setCloudStatus("雲端同步失敗："+(e.message||"請檢查網路或資料庫權限")));}
+}
+function setCloudStatus(msg){const el=document.getElementById("cloudStatus");if(el)el.textContent=msg;}
+function applyCloudData(data){synced=true;applyingCloud=true;paid=data.paid||paid;up=data.up||up;extraPaid=data.extraPaid||{};extraLogs=data.extraLogs||{};extraNotified=data.extraNotified||{};notifyOn=!!data.notifyOn;if(data.seed&&data.seed!==seedStr){seedStr=data.seed;try{loadSeed(JSON.parse(data.seed));}catch(e){setCloudStatus("資料檔格式錯誤");}}if(data.R){R=data.R;U=data.U||U;EXTRA=data.EXTRA||EXTRA;C=data.C||C;TOT=data.TOT||TOT;UTOT=data.UTOT??UTOT;UALL=data.UALL??UALL;}try{localStorage.setItem("user_records_v1",JSON.stringify({R:R,U:U,EXTRA:EXTRA,C:C,TOT:TOT,UTOT:UTOT,UALL:UALL}));localStorage.setItem("paid_v1",JSON.stringify(paid));localStorage.setItem("up_v1",JSON.stringify(up));localStorage.setItem("extra_paid_v1",JSON.stringify(extraPaid));localStorage.setItem("extra_logs_v1",JSON.stringify(extraLogs));localStorage.setItem("extra_notified_v1",JSON.stringify(extraNotified));localStorage.setItem("extra_notify_v1",notifyOn?"1":"0")}catch(e){}applyingCloud=false;render();}
+function startCloudSync(user){
+ if(cloudUnsub){cloudUnsub();cloudUnsub=null;}
+ cloudUser=user;cloudDoc=firebase.firestore().collection("users").doc(user.uid);cloudReady=false;
+ document.getElementById("cloudGoogle").style.display="none";document.getElementById("cloudLogout").style.display="inline-block";
+ setCloudStatus("已登入 Google："+(user.email||"")+"｜正在載入雲端資料…");
+ let first=true;
+ cloudUnsub=cloudDoc.onSnapshot(doc=>{
+  if(first){first=false;if(doc.exists){applyCloudData(doc.data());setCloudStatus("已連線雲端｜資料自動同步中");cloudReady=true;}else{cloudReady=true;synced=true;save();render();setCloudStatus("首次登入：已將這台裝置的資料建立到雲端");}return;}
+  if(doc.exists){applyCloudData(doc.data());setCloudStatus("雲端已同步｜"+new Date().toLocaleTimeString());}
+ },err=>setCloudStatus("同步錯誤："+(err.message||"請確認 Firestore 設定")));
+}
+function stopCloudSync(){emptyState();seedStr=null;synced=false;paid=null;up={};extraPaid={};extraLogs={};extraNotified={};try{["paid_v1","up_v1","extra_paid_v1","extra_logs_v1","extra_notified_v1","extra_notify_v1","user_records_v1"].forEach(k=>localStorage.removeItem(k));}catch(e){}if(cloudUnsub){cloudUnsub();cloudUnsub=null;}cloudUser=null;cloudDoc=null;cloudReady=false;document.getElementById("cloudGoogle").style.display="";document.getElementById("cloudLogout").style.display="none";setCloudStatus("尚未登入｜登入 Google 後才會還原資料");render();}
+function cloudConfigReady(){return window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.apiKey&&window.FIREBASE_CONFIG.apiKey!=="請填入 Firebase apiKey";}
+if(cloudConfigReady()){
+ try{firebase.initializeApp(window.FIREBASE_CONFIG);try{firebase.firestore().enablePersistence({synchronizeTabs:true}).catch(()=>{});}catch(e){}firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});firebase.auth().onAuthStateChanged(user=>{if(user)startCloudSync(user);else stopCloudSync();});}
+ catch(e){setCloudStatus("Firebase 初始化失敗："+e.message);}
+}else{setCloudStatus("尚未完成 Firebase 設定：完成一次設定後即可使用 Google 登入");}
+document.getElementById("cloudGoogle").addEventListener("click",async()=>{
+ if(!cloudConfigReady()){alert("請先完成一次 Firebase 設定。照著 README.md 操作即可；不用寫程式，只需複製 Firebase 提供的設定。完成後就能用 Google 登入。");return;}
+ const provider=new firebase.auth.GoogleAuthProvider();try{await firebase.auth().signInWithPopup(provider);}catch(e){if(["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/web-storage-unsupported"].includes(e.code)){try{await firebase.auth().signInWithRedirect(provider);}catch(e2){alert("Google 登入失敗："+(e2.message||"請稍後再試"));}}else if(e.code==="auth/unauthorized-domain"){alert("此網域尚未加入 Firebase 授權網域，請到 Authentication → Settings → Authorized domains 加入 bear01112.github.io");}else if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request"){alert("Google 登入失敗："+(e.message||"請稍後再試"));}}
+});
+document.getElementById("cloudLogout").addEventListener("click",()=>firebase.auth().signOut());
+function loadSeed(S){C=S.C;SEED=S.SEED;R=S.R;U=S.U;EXTRA=S.EXTRA;TOT=S.TOT;UTOT=S.UTOT;UALL=S.UALL;START=S.START;XM=S.XM;STARS=S.STARS;STARN={};STARS.forEach(x=>STARN[x[2]]=x[0]);
+ try{const saved=JSON.parse(localStorage.getItem("user_records_v1")||"null");if(saved&&saved.R){R=saved.R;U=saved.U||U;EXTRA=saved.EXTRA||EXTRA;C=saved.C||C;TOT=saved.TOT||TOT;UTOT=saved.UTOT??UTOT;UALL=saved.UALL??UALL;}}catch(e){}
+ UNS=UTOT;if(!paid)paid=Object.assign({},SEED);fixPaid();ready=true;}
+function emptyState(){C=[];SEED={};R=[];U=[];EXTRA=[];paid=paid||{};TOT=[];UTOT=0;UALL=0;START="";XM={name:"",total:0};STARS=[];STARN={};UNS=0;ready=true;}
+function lockView(){const el=document.getElementById("lock");if(!el)return;
+ if(!cloudUser)el.innerHTML="<b>尚未登入</b><br>目前顯示空白資料。登入 Google 後，才會還原雲端資料。";
+ else if(!synced)el.innerHTML="載入雲端資料中…";
+ else if(!seedStr)el.innerHTML='<b>已登入，雲端還沒有資料</b><br>請選擇資料檔匯入（只需一次）：<br><input type="file" id="seedFile" accept=".json,application/json">';
+ else el.innerHTML="";}
+document.addEventListener("change",e=>{if(e.target.id!=="seedFile")return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const S=JSON.parse(t);if(!S.C||!S.R||!S.U||!S.EXTRA)throw 0;seedStr=JSON.stringify(S);loadSeed(S);save();render();}catch(x){alert("資料檔格式不正確，請選擇 seed-import.json");}});});
+const isP=r=>r.h||!!paid[r.k];
+const sum=a=>a.reduce((t,r)=>t+r.a,0);
+let UNS=0,UTOT=0,START="",U=[],UALL=0;
+let EXTRA=[];
+ function  fixPaid(){for(const
+                         k
+                         in
+                         extraPaid){const
+  x=EXTRA.find(e=>e.id===k);if(!x||extraPaid[k]>=x.d)continue;const
+  p=EXTRA.filter(e=>e.id.startsWith(k.slice(0,-11))&&e.d<x.d).sort((a,b)=>b.d.localeCompare(a.d))[0];if(p&&p.d<=extraPaid[k]&&!extraPaid[p.id]){extraPaid[p.id]=extraPaid[k];delete
+  extraPaid[k];}}}
+ 
+function extraBalance(){const logs=extraLogs.xiamu||[];return Math.max(0,XM.total-logs.reduce((t,x)=>t+x.a,0));}
+function extraView(){
+ let h='<div class="extra-note"><b>額外繳款提醒</b><br>以下課程、電話費與保費只做繳款追蹤，不列入負債總額。部分借款的本金另列在「未約定」，此處只提醒每月利息。</div>';
+ h+='<div class="notifybar"><span>頁面通知：'+(notifyOn?'已開啟（頁面需保持開啟）':'尚未開啟')+'<br>會在到期前 3 天及到期日提醒；裝置或瀏覽器需允許通知。</span><button id="notifyToggle">'+(notifyOn?'關閉通知':'開啟通知')+'</button></div>';
+ const logs=extraLogs.xiamu||[],rest=extraBalance();
+ if(XM.total){h+='<section class="day"><header><span class="dt">'+XM.name+'</span><span class="wd">不定期繳款</span></header><div class="exbalance"><p>課程總額 <b>'+fmt(XM.total)+'</b>　已繳 <b>'+fmt(XM.total-rest)+'</b></p><p>剩餘 <b>'+fmt(rest)+'</b></p><div class="bar"><i style="width:'+((XM.total-rest)/XM.total*100)+'%"></i></div><p class="sm">可自行填寫每次繳款日期與金額，紀錄不會加入本金以外的債務統計。</p></div>';
+ h+='<div class="exform"><input class="a" id="xiamuAmount" type="number" min="1" max="'+rest+'" placeholder="繳款金額（剩餘 '+rest+'）"><input class="dd" id="xiamuDate" type="date" value="'+TODAY+'"><button id="xiamuSave" '+(rest<=0?'disabled':'')+'>記錄繳款</button></div>';
+ if(logs.length)h+='<div class="exlog">'+logs.map((x,j)=>roc(x.d)+' 已繳 '+fmt(x.a)+' <button data-xdel="'+j+'">✕</button>').join('　')+'</div>';
+ h+='</section>';}
+  STARS.forEach(([name,total,key])=>{
+  const idx=U.findIndex(u=>u[1]===name),logs=idx>=0?(up[idx]||[]):[],rest=idx>=0?Math.max(0,U[idx][2]-upd(idx)):total,paidTotal=total-rest;
+  h+='<section class="day"><header><span class="dt">'+name+'｜本金還款</span><span class="wd">獨立記錄本金</span></header>';
+  h+='<div class="exbalance"><p>本金 <b>'+fmt(total)+'</b>　已還 <b>'+fmt(paidTotal)+'</b></p><p>本金剩餘 <b>'+fmt(rest)+'</b></p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,paidTotal/total*100))+'%"></i></div><p class="sm">每次填寫實際還款日期與金額；此處只扣本金，每月利息仍獨立提醒、不抵本金。</p></div>';
+  if(rest>0)h+='<div class="exform"><input class="a" id="'+key+'Amount" type="number" inputmode="numeric" min="1" max="'+rest+'" placeholder="還款金額（剩餘 '+rest+'）"><input class="dd" id="'+key+'Date" type="date" value="'+TODAY+'"><button data-star-save="'+key+'">記錄本金還款</button></div>';
+  else h+='<div class="rc">本金已還清。</div>';
+  if(logs.length)h+='<div class="exlog">'+logs.map((x,j)=>roc(x.d)+' 已還本金 '+fmt(x.a)+' <button data-star-del="'+key+'|'+j+'">✕</button>').join('　')+'</div>';
+  h+='</section>';
+ });
+ const unpaid=EXTRA.filter(x=>!extraPaid[x.id]);
+ const groupsByDate=[];unpaid.forEach(x=>{let g=groupsByDate[groupsByDate.length-1];if(g&&g.d===x.d)g.items.push(x);else groupsByDate.push({d:x.d,items:[x]});});
+ const paidRows=EXTRA.filter(x=>extraPaid[x.id]);
+ if(paidRows.length)h+='<div class="grp">已繳額外款項：'+paidRows.length+' 筆</div>';
+ groupsByDate.slice(0,shown).forEach(g=>{const n=dn(g.d)-dn(TODAY);h+='<section class="day'+(g.d<=TODAY?' now':'')+'"><header><span class="dt">'+roc(g.d)+'</span><span class="wd">週'+wk(g.d)+' · '+(n<0?'逾期 '+(-n)+' 天':n===0?'今天到期':n===1?'明天':n+' 天後')+'</span></header>';
+ g.items.forEach(x=>{h+='<div class="exrow"><button class="ck" data-ek="'+x.id+'" aria-label="標為已繳"></button><div class="nm">'+x.name+'<small>'+x.detail+'</small></div><b>'+fmt(x.a)+'</b><button class="edit" data-edit-extra="'+x.id+'">編輯</button><button class="del" data-del-extra="'+x.id+'">刪除</button></div>';});h+='</section>';});
+ if(!groupsByDate.length)h+='<div class="empty">目前沒有待繳的額外提醒 ✓</div>';
+ if(groupsByDate.length>shown)h+='<button class="more" id="moreExtra">再看更多（還有 '+(groupsByDate.length-shown)+' 天）</button>';
+ if(paidRows.length){h+='<div class="grp">最近已繳項目</div>';paidRows.slice(-8).reverse().forEach(x=>{h+='<section class="day"><div class="exrow ok"><button class="ck" data-ek="'+x.id+'">✓</button><div class="nm">'+x.name+'<small>已繳 '+roc(extraPaid[x.id])+'｜'+x.detail+'</small></div><b>'+fmt(x.a)+'</b><button class="del" data-del-extra="'+x.id+'">刪除</button></div></section>';});}
+ return h;
+}
+function checkExtraNotifications(){
+ if(!notifyOn||!("Notification" in window)||Notification.permission!=="granted")return;
+ const today=TODAY;
+ EXTRA.forEach(x=>{if(extraPaid[x.id])return;const diff=dn(x.d)-dn(today);if(diff===3||diff===0){const k=x.id+"|"+today;if(extraNotified[k])return;try{new Notification(diff===0?"今天繳款提醒":"繳款提前提醒",{body:x.name+"｜"+fmt(x.a)+(diff===0?"（今天到期）":"（3天後到期）")});extraNotified[k]=1;save();}catch(e){}}});
+}
+
+let up={},uo=-1;try{up=JSON.parse(localStorage.getItem("up_v1"))||{}}catch(e){}
+const upd=i=>(up[i]||[]).reduce((t,x)=>t+x.a,0);
+function uview(){let h="",g="";
+ U.forEach((u,i)=>{if(flt>=100&&flt-100!=i)return;if(u[0]!=g){g=u[0];h+='<div class="grp">'+g+'</div>';}
+  const pd=upd(i),rest=u[2]-pd,rc=up[i]||[];
+  h+='<section class="day"><div class="mc"><div class="mt">'+(flt>=100?'<p><b>記錄還款</b></p>':'<p><b>'+u[1]+'</b>　已還 <b>'+fmt(Math.max(0,u[3]-rest))+'</b>，還剩 <b>'+fmt(rest)+'</b></p><p class="sm">總欠款 '+fmt(u[3])+'</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(u[3]-rest)/u[3]*100))+'%"></i></div>')+'</div><button class="edit" data-edit-u="'+i+'">編輯</button><button class="del" data-del-u="'+i+'">刪除</button>'+(rest>0?'<button class="pay" data-u="'+i+'">'+(uo==i?'收起':'還款')+'</button>':'<span class="wd">已還清</span>')+'</div>';
+  if(uo==i&&rest>0)h+='<div class="pf"><input class="a" id="ua" type="number" inputmode="numeric" min="1" max="'+rest+'" placeholder="還款金額（最多 '+rest+'）"><input class="dd" id="ud" type="date" value="'+TODAY+'"><button data-us="'+i+'">記錄還款</button><button class="g" data-uf="'+i+'">全額還清</button></div>';
+  if(rc.length)h+='<div class="rc">'+rc.map((x,j)=>roc(x.d)+' 還 '+fmt(x.a)+'<button data-ud="'+i+'|'+j+'" aria-label="刪除這筆">✕</button>').join('　')+'</div>';
+  h+='</section>';});
+ return h;}
+let TOT=[];
+function item(r,mode){
+ let sub=r.c==0?"第 "+r.p+" / 180 期":"";
+ if(r.f)sub+=(sub?" · ":"")+"日期或金額暫定";
+ if(mode=="now"){const n=dn(TODAY)-dn(r.d);sub=(n>0?'<em class="late">逾期 '+n+' 天</em> · '+roc(r.d):'<em class="td">今天到期</em>')+(sub?" · "+sub:"");}
+ if(mode=="done"&&!r.h)sub="已繳 "+roc(paid[r.k])+(sub?" · "+sub:"");
+ const p=isP(r);
+ return '<div class="it'+(p?" ok":"")+'"><button class="ck" data-k="'+r.k+'"'+(r.h?" disabled":"")+' aria-label="'+(p?"取消已繳":"標為已繳")+'">'+(p?"✓":"")+'</button><div class="nm">'+C[r.c]+'<small>'+sub+'</small></div><b>'+fmt(r.a)+'</b><button class="edit" data-edit-r="'+r.k+'">編輯</button><button class="del" data-del-r="'+r.k+'">刪除</button></div>';
+}
+function groups(a,desc){const g=[];a.forEach(r=>{const l=g[g.length-1];if(l&&l.d==r.d)l.r.push(r);else g.push({d:r.d,r:[r]});});return desc?g.reverse():g;}
+
+let trendMode="month",trendYear=String(new Date().getFullYear());
+let queryStart="2026-12-01",queryEnd=TODAY;
+function trendView(){
+ const rows=R.filter(r=>!r.h&&r.d>=TODAY),monthly={};rows.forEach(r=>{const k=r.d.slice(0,7);monthly[k]=(monthly[k]||0)+r.a;});
+ const years=[...new Set(Object.keys(monthly).map(k=>k.slice(0,4)))].sort();if(!years.includes(trendYear))trendYear=years[0]||String(new Date().getFullYear());
+ let labels=[],values=[],total=0;if(trendMode==="month"){labels=Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0")+"月");values=labels.map((_,i)=>monthly[trendYear+"-"+String(i+1).padStart(2,"0")]||0);total=values.reduce((a,b)=>a+b,0);}else{labels=years;values=years.map(y=>Object.entries(monthly).filter(([k])=>k.startsWith(y+"-")).reduce((a,[,v])=>a+v,0));total=values.reduce((a,b)=>a+b,0);}
+ const max=Math.max(1,...values),W=760,H=300,L=48,Rt=12,T=28,B=42,plotW=W-L-Rt,plotH=H-T-B,step=plotW/Math.max(1,values.length),bw=Math.min(42,step*.62);let svg=`<svg class="trend-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="還款金額趨勢圖">`;
+ for(let j=0;j<=4;j++){const y=T+plotH*j/4,v=Math.round(max*(4-j)/4);svg+=`<line class="trend-grid" x1="${L}" y1="${y}" x2="${W-Rt}" y2="${y}"/><text class="trend-label" x="${L-7}" y="${y+4}" text-anchor="end">${v.toLocaleString("en-US")}</text>`;}
+ values.forEach((v,i)=>{const bh=v/max*plotH,x=L+i*step+(step-bw)/2,y=T+plotH-bh;svg+=`<rect class="trend-bar" x="${x}" y="${y}" width="${bw}" height="${Math.max(0,bh)}" rx="4"/><text class="trend-value" x="${x+bw/2}" y="${Math.max(14,y-7)}" text-anchor="middle">${v?Math.round(v/1000*10)/10+"k":"0"}</text><text class="trend-label" x="${x+bw/2}" y="${H-14}" text-anchor="middle">${trendMode==="month"?labels[i]:labels[i]+"年"}</text>`;});svg+="</svg>";
+ let table=trendMode==="month"?'<table class="trend-table"><thead><tr><th>月份</th><th>預計還款</th></tr></thead><tbody>'+labels.map((l,i)=>`<tr><td>${trendYear}年${l}</td><td>${fmt(values[i])}</td></tr>`).join("")+'</tbody></table>':'<table class="trend-table"><thead><tr><th>年份</th><th>全年預計還款</th></tr></thead><tbody>'+labels.map((l,i)=>`<tr><td>${l}年</td><td>${fmt(values[i])}</td></tr>`).join("")+'</tbody></table>';
+ return `<section class="trend"><div class="trend-head"><h2>還款計畫趨勢圖</h2><span class="wd">依目前排定的還款日期</span></div><div class="trend-controls"><button data-trend-mode="month" class="${trendMode==="month"?"on":""}">按月查看</button><button data-trend-mode="year" class="${trendMode==="year"?"on":""}">按年查看</button>${trendMode==="month"?`<select id="trendYear">${years.map(y=>`<option value="${y}" ${y===trendYear?"selected":""}>${y}年</option>`).join("")}</select>`:""}</div><div class="trend-total">${trendMode==="month"?trendYear+"年預計還款合計":"全部年度預計還款合計"}<b>${fmt(total)}</b></div>${svg}${table}<p class="trend-note">說明：依「待繳」頁面已排定的債務還款日期與金額加總；不包含已完成的歷史期數、未約定債務、額外提醒（課程／電話費／保費／利息）。這是計畫金額，不代表實際已繳金額。圖上 k 代表千元。</p><div class="query-list"><b>目前計畫項目（可編輯／刪除）</b>${R.filter(r=>!isP(r)&&r.d>=TODAY).sort((a,b)=>a.d.localeCompare(b.d)).map(r=>`<div class="query-row"><span>${roc(r.d)}｜${C[r.c]}｜${fmt(r.a)}</span><span><button class="edit" data-edit-r="${r.k}">編輯</button> <button class="del" data-del-r="${r.k}">刪除</button></span></div>`).join("")||'<div class="empty">目前沒有未完成的計畫項目</div>'}</div></section>`;
+}
+function cumulativeView(){
+ const start=queryStart||"0001-01-01",end=queryEnd||"9999-12-31";
+ const rows=[];
+ R.forEach(r=>{if(!isP(r))return;const d=r.h?r.d:paid[r.k];if(d&&d>=start&&d<=end)rows.push({d,name:C[r.c],amount:r.a,kind:"定期債務",source:"R",key:r.k});});
+ U.forEach((u,i)=>(up[i]||[]).forEach(x=>{if(x.d>=start&&x.d<=end)rows.push({d:x.d,name:u[1],amount:x.a,kind:"未約定債務",source:"U",idx:i,j:(up[i]||[]).indexOf(x)});}));
+ rows.sort((a,b)=>a.d.localeCompare(b.d)||a.name.localeCompare(b.name));
+ const total=rows.reduce((t,x)=>t+x.amount,0),undated=U.filter(u=>u[0]==="已還款完成").reduce((t,u)=>t+(u[3]||0),0);
+ const grouped={};rows.forEach(x=>{grouped[x.d]=(grouped[x.d]||0)+x.amount;});
+ return `<section class="query-card"><h2>累積已還款金額查詢</h2><p class="query-meta">選擇起始日與結束日，查詢期間內有日期紀錄的實際債務還款</p><div class="query-dates"><label>開始日期<input id="queryStart" type="date" value="${start}"></label><label>結束日期<input id="queryEnd" type="date" value="${end}"></label></div><div class="query-total">${start} 至 ${end} 累積已還款<b>${fmt(total)}</b></div><div class="query-meta">共 ${rows.length} 筆還款紀錄</div>${rows.length?`<div class="query-list"><b>明細（可刪除誤登紀錄）</b>${rows.slice().sort((a,b)=>b.d.localeCompare(a.d)||a.name.localeCompare(b.name)).map(x=>`<div class="query-row"><span>${roc(x.d)}｜${x.name}<small style="display:block;color:var(--mut)">${x.kind}</small></span><span>${fmt(x.amount)}<br><button class="del" ${x.source==="R"?`data-del-r="${x.key}"`:`data-del-u-log="${x.idx}|${x.j}"`}>刪除</button></span></div>`).join("")}</div>`:`<div class="empty">這個日期區間目前沒有已登記的還款紀錄</div>`}<p class="query-meta">另有 ${fmt(undated)} 的歷史已結清金額尚未記錄實際還款日期（已結清的舊紀錄），因此不納入日期區間加總。課程、電話費、保費與利息等「繳費提醒」不列入債務還款統計。</p></section>`;
+}
+function field(id,label,type,placeholder,value=""){
+ return `<label class="field-label">${label}<input id="${id}" type="${type}" placeholder="${placeholder||''}" value="${value}" ${type==="number"?'min="0" inputmode="decimal"':''}></label>`;
+}
+function managementView(){
+ if(tab===0){
+  return `<section class="manage"><h3>新增待繳款項</h3><p>填寫下方欄位後按「新增」，資料會加入待繳清單並更新剩餘金額。</p><div class="manage-grid">${field('newRName','債權人／債務名稱','text','例如：匯豐銀行')}${field('newRAmount','每期應繳金額','number','例如：7424')}${field('newRDate','第一次到期日','date','',TODAY)}${field('newRPeriod','總期數（單筆請填 1）','number','例如：12','1')}${field('newRNote','備註（選填）','text','例如：每月 8 日','')}</div><div class="manage-actions"><button id="addR">＋ 新增待繳款項</button></div></section>`;
+ }
+ if(tab===1){
+  return `<section class="manage"><h3>新增已繳紀錄</h3><p>直接填寫債務名稱、實際繳款金額及日期，新增後會計入累積已還款。</p><div class="manage-grid">${field('paymentName','債務名稱（需與原清單名稱相同）','text','例如：匯豐銀行')}${field('paymentAmount','本次已繳金額','number','例如：7424')}${field('paymentDate','實際繳款日期','date','',TODAY)}</div><div class="manage-actions"><button id="addPaymentForm">＋ 新增已繳紀錄</button></div></section>`;
+ }
+ if(tab===2)return `<section class="manage"><h3>新增未約定債務</h3><p>填寫債權人、分類、總欠款與目前剩餘金額；新增後可在下方記錄每次還款。</p><div class="manage-grid">${field('newUName','債權人／債務名稱','text','例如：親友借款')}${field('newUGroup','分類','text','例如：親友／銀行')}${field('newUAmount','總欠款金額','number','例如：100000')}${field('newURemaining','目前剩餘金額','number','留白則等於總欠款')}</div><div class="manage-actions"><button id="addU">＋ 新增未約定債務</button></div></section>`;
+ if(tab===3)return `<section class="manage"><h3>新增繳費提醒</h3><p>課程、電話費、保費及其他繳費項目可在這裡新增。</p><div class="manage-grid">${field('newExtraName','項目名稱','text','例如：手機費／課程')}${field('newExtraAmount','繳費金額','number','例如：2699')}${field('newExtraDate','到期日期','date','',TODAY)}${field('newExtraDetail','備註／期別','text','例如：每月帳單')}</div><div class="manage-actions"><button id="addExtra">＋ 新增繳費提醒</button></div></section>`;
+ if(tab===4)return `<section class="manage"><h3>新增趨勢圖資料</h3><p>新增一筆預計還款計畫，圖表會依照金額及日期自動更新。</p><div class="manage-grid">${field('trendName','債務名稱','text','例如：新增還款計畫')}${field('trendAmount','預計還款金額','number','例如：5000')}${field('trendDate','預計還款日期','date','',TODAY)}</div><div class="manage-actions"><button id="addTrendRecord">＋ 新增圖表資料</button></div></section>`;
+ return `<section class="manage"><h3>累積查詢／補登還款</h3><p>下方可選擇查詢日期；若有漏登的還款，也可在這裡直接補登。</p><div class="manage-grid">${field('queryPaymentName','債務名稱（需與清單相同）','text','例如：匯豐銀行')}${field('queryPaymentAmount','補登已繳金額','number','例如：7424')}${field('queryPaymentDate','實際繳款日期','date','',TODAY)}</div><div class="manage-actions"><button id="addQueryPayment">＋ 補登已繳紀錄</button><button class="secondary" id="goUDebt">前往未約定債務</button></div></section>`;
+}
+function addManualPayment(){
+ const name=prompt("輸入債務名稱（需與債務列表名稱一致）");if(!name)return;
+ const amount=Math.round(Number(prompt("輸入本次已繳金額")));if(!(amount>0)){alert("請輸入有效金額");return;}
+ const date=prompt("輸入實際繳款日期（YYYY-MM-DD）",TODAY);if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("日期格式請使用 YYYY-MM-DD");return;}
+ const cat=C.indexOf(name);if(cat<0){alert("找不到這個債務名稱，請使用待繳列表中的名稱");return;}
+ const key="manual_"+Date.now();R.push({k:key,c:cat,p:0,d:date,a:amount,h:true,f:true,custom:true});paid[key]=date;save();render();
+}
+function render(){
+ lockView();
+ UNS=UTOT-U.reduce((t,u,i)=>t+upd(i),0);
+ const all=R.filter(r=>!r.h),un=all.filter(r=>!isP(r));
+ const rem=sum(un),late=sum(un.filter(r=>r.d<TODAY)),mon=sum(un.filter(r=>r.d.slice(0,7)<=TODAY.slice(0,7)));
+ $("#rem").textContent=fmt(rem+UNS);$("#un").textContent="已包含尚未約定 "+U.length+" 筆，還剩 "+fmt(UNS)+"（已還 "+fmt(Math.max(0,UALL-UNS))+"）";$("#late").textContent=fmt(late);$("#mon").textContent=fmt(mon);
+ const cs=R.filter(r=>flt<0||r.c==flt),cp=cs.filter(isP),cr=sum(cs.filter(r=>!isP(r)))+(flt<0?UNS:0),ct=flt<0?TOT.reduce((t,x)=>t+x,0)+UALL:TOT[flt],cd=ct-cr,sn=sum(cs.filter(r=>!r.h&&paid[r.k]>=START))+(flt<0?UTOT-UNS:0);
+ $("#hs").innerHTML='<p><b>'+(flt<0?"全部債務":C[flt])+'</b>　已還 <b>'+fmt(cd)+'</b>，還剩 <b>'+fmt(cr)+'</b></p><p class="sm">'+(flt<0?'':(cs.some(r=>r.h)?'已繳 '+cp.length+' / '+cs.length+' 期，':'')+'還剩 '+(cs.length-cp.length)+' 期　')+'總欠款 '+fmt(ct)+'</p>'+'<div class="bar"><i style="width:'+(ct?cd/ct*100:0)+'%"></i></div>';
+ if(tab==2&&flt>=100){const u=U[flt-100],pd=upd(flt-100);$("#hs").innerHTML='<p><b>'+u[1]+'</b>　已還 <b>'+fmt(Math.max(0,u[3]-(u[2]-pd)))+'</b>，還剩 <b>'+fmt(u[2]-pd)+'</b></p><p class="sm">總欠款 '+fmt(u[3])+'</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(u[3]-(u[2]-pd))/u[3]*100))+'%"></i></div>';}else if(tab==2)$("#hs").innerHTML='<p><b>未約定債務</b>　已還 <b>'+fmt(Math.max(0,UALL-UNS))+'</b>，還剩 <b>'+fmt(UNS)+'</b></p><p class="sm">共 '+U.length+' 筆　總欠款 '+fmt(UALL)+'</p><div class="bar"><i style="width:'+Math.max(0,Math.min(100,(UALL?(UALL-UNS)/UALL*100:0)))+'%"></i></div>';
+ $("#t0").className=tab==0?"on":"";$("#t1").className=tab==1?"on":"";$("#t2").className=tab==2?"on":"";$("#t3").className=tab==3?"on":"";$("#t4").className=tab==4?"on":"";$("#t5").className=tab==5?"on":"";
+ $("#chips").style.display=(tab==2||tab==3||tab==4)?"none":"";$("#chips").innerHTML=["全部"].concat(C).map((n,i)=>'<button data-f="'+(i-1)+'" class="'+(flt==i-1?"on":"")+'">'+n+'</button>').join("");
+ const inF=r=>flt<0||r.c==flt;let h="";
+ if(tab==0){
+  const u=un.filter(inF),now=u.filter(r=>r.d<=TODAY),fut=u.filter(r=>r.d>TODAY);
+  if(now.length)h+='<section class="day now"><header><span class="dt">現在要繳</span><span class="wd">'+now.length+' 筆 · '+fmt(sum(now))+'</span></header>'+now.map(r=>item(r,"now")).join("")+'</section>';
+  else h+='<div class="empty">沒有逾期或今天到期的款項 ✓</div>';
+  const base=sum(u),after={};let cum=0;u.forEach(r=>{cum+=r.a;after[r.d]=base-cum;});
+  const g=groups(fut);
+  g.slice(0,shown).forEach(x=>{const n=dn(x.d)-dn(TODAY);
+   h+='<section class="day"><header><span class="dt">'+roc(x.d)+'</span><span class="wd">週'+wk(x.d)+' · '+(n==1?"明天":n+" 天後")+'</span></header>'+x.r.map(r=>item(r,"")).join("")+'<footer><span>還完這天，預計剩</span><b>'+fmt(after[x.d])+'</b></footer></section>';});
+  if(g.length>shown)h+='<button class="more" id="more">再看更多（還有 '+(g.length-shown)+' 天）</button>';
+ }else{
+  const g=groups(R.filter(r=>isP(r)&&inF(r)),true);
+  if(!g.length)h='<div class="empty">還沒有已繳的紀錄</div>';
+  g.slice(0,shown).forEach(x=>{h+='<section class="day"><header><span class="dt">'+roc(x.d)+'</span><span class="wd">週'+wk(x.d)+'</span></header>'+x.r.map(r=>item(r,"done")).join("")+'</section>';});
+  if(g.length>shown)h+='<button class="more" id="more">再看更多（還有 '+(g.length-shown)+' 天）</button>';
+ }
+ if(tab==2)h=uview();
+ if(tab==3)h=extraView();
+ if(tab==4)h=trendView();
+ if(tab==5)h=cumulativeView();
+ h=managementView()+h;
+ $("#list").innerHTML=h;
+}
+document.addEventListener("change",e=>{if(e.target.id==="trendYear"){trendYear=e.target.value;render();}
+ if(e.target.id==="queryStart"){queryStart=e.target.value;render();}
+ if(e.target.id==="queryEnd"){queryEnd=e.target.value;render();}});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;const ds=b.dataset;
+  if(b.id==="addR"){
+   const name=$("#newRName").value.trim(),a=Math.round(+$("#newRAmount").value),d=$("#newRDate").value||TODAY,p=Math.max(1,Math.round(+$("#newRPeriod").value)||1),note=$("#newRNote").value.trim();
+   if(!name||!(a>0)){alert("請填寫債務名稱及有效金額");return;}
+   let ci=C.indexOf(name);if(ci<0){C.push(name);ci=C.length-1;TOT.push(0);}const base=new Date(d+"T12:00:00");for(let j=0;j<p;j++){const due=new Date(base.getFullYear(),base.getMonth()+j,base.getDate());const key="custom_"+Date.now()+"_"+j;R.push({k:key,c:ci,p:j+1,d:iso(due),a:a,h:false,f:!!note,custom:true,note:note});TOT[ci]=(TOT[ci]||0)+a;}R.sort((x,y)=>x.d.localeCompare(y.d));save();render();return;
+  }
+  if(b.id==="addPaymentForm"||b.id==="addQueryPayment"){
+   const prefix=b.id==="addPaymentForm"?"payment":"queryPayment";
+   const name=document.getElementById(prefix+"Name").value.trim(),amount=Math.round(Number(document.getElementById(prefix+"Amount").value)),date=document.getElementById(prefix+"Date").value||TODAY;
+   if(!name||!(amount>0)){alert("請填寫債務名稱及有效金額");return;}
+   const cat=C.indexOf(name);if(cat<0){alert("找不到這個債務名稱，請使用清單中的名稱");return;}
+   const key="manual_"+Date.now();R.push({k:key,c:cat,p:0,d:date,a:amount,h:true,f:true,custom:true});paid[key]=date;save();render();return;
+  }
+  if(b.id==="addTrendRecord"){
+   const name=$("#trendName").value.trim(),amount=Math.round(Number($("#trendAmount").value)),date=$("#trendDate").value||TODAY;
+   if(!name||!(amount>0)){alert("請填寫債務名稱及有效金額");return;}
+   let ci=C.indexOf(name);if(ci<0){C.push(name);ci=C.length-1;TOT.push(0);}const key="trend_"+Date.now();R.push({k:key,c:ci,p:1,d:date,a:amount,h:false,f:true,custom:true});TOT[ci]=(TOT[ci]||0)+amount;R.sort((a,b)=>a.d.localeCompare(b.d));save();render();return;
+  }
+  if(b.id==="addPayment"){addManualPayment();return;}
+  if(b.id==="addU"){
+   const name=$("#newUName").value.trim(),group=$("#newUGroup").value.trim()||"未分類",total=Math.round(+$("#newUAmount").value),remainingRaw=$("#newURemaining").value,remaining=remainingRaw===""?total:Math.round(+remainingRaw);
+   if(!name||!(total>0)||remaining<0||remaining>total){alert("請確認名稱、總欠款與剩餘金額");return;}U.push([group,name,remaining,total]);UALL+=total;UTOT+=remaining;save();render();return;
+  }
+  if(b.id==="addExtra"){
+   const name=$("#newExtraName").value.trim(),a=Math.round(+$("#newExtraAmount").value),d=$("#newExtraDate").value||TODAY,detail=$("#newExtraDetail").value.trim();if(!name||!(a>0)){alert("請填寫項目名稱及有效金額");return;}EXTRA.push({id:"user_"+Date.now(),name:name,a:a,d:d,detail:detail||"自訂提醒",custom:true});EXTRA.sort((x,y)=>x.d.localeCompare(y.d));save();render();return;
+  }
+  if(b.id==="goAddDebt"){tab=0;render();return;}if(b.id==="goPayment"){tab=1;render();return;}if(b.id==="goUDebt"){tab=2;render();return;}
+  if(ds.delR){const r=R.find(x=>x.k===ds.delR);if(!r)return;if(!confirm("確定刪除這筆「"+C[r.c]+"」還款項目？刪除後無法復原。"))return;R=R.filter(x=>x.k!==ds.delR);delete paid[ds.delR];if(r.c!==undefined&&!(r.p===0&&r.h))TOT[r.c]=Math.max(0,(TOT[r.c]||0)-r.a);save();render();return;}
+  if(ds.delU!==undefined){const i=Number(ds.delU),u=U[i];if(!u)return;if(!confirm("確定刪除「"+u[1]+"」整筆未約定債務及其還款紀錄？刪除後無法復原。"))return;UALL=Math.max(0,UALL-(u[3]||0));UTOT=Math.max(0,UTOT-(u[2]||0));U.splice(i,1);const next={};Object.keys(up).forEach(k=>{const n=Number(k);if(n<i)next[n]=up[k];else if(n>i)next[n-1]=up[k];});up=next;if(flt>=100){flt=-1;uo=-1;}save();render();return;}
+  if(ds.delExtra){const x=EXTRA.find(z=>z.id===ds.delExtra);if(!x)return;if(!confirm("確定刪除繳費提醒「"+x.name+"」？"))return;EXTRA=EXTRA.filter(z=>z.id!==ds.delExtra);delete extraPaid[ds.delExtra];Object.keys(extraNotified).forEach(k=>{if(k.startsWith(ds.delExtra+"|"))delete extraNotified[k];});save();render();return;}
+  if(ds.delULog!==undefined){const [i,j]=ds.delULog.split("|").map(Number);if(!up[i]||!up[i][j])return;if(!confirm("確定刪除這筆未約定債務還款紀錄？"))return;up[i].splice(j,1);save();render();return;}
+  if(ds.editR){const r=R.find(x=>x.k===ds.editR);if(!r)return;const oldC=r.c,oldA=r.a;const name=prompt("債務名稱",C[r.c]);if(name===null)return;const amount=Math.round(Number(prompt("金額",r.a)));if(!(amount>0))return alert("金額需大於 0");const date=prompt("到期／繳款日期（YYYY-MM-DD）",r.d);if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert("日期格式錯誤");let ci=C.indexOf(name.trim());if(ci<0){C.push(name.trim());ci=C.length-1;TOT.push(0);}TOT[oldC]=(TOT[oldC]||0)-oldA;TOT[ci]=(TOT[ci]||0)+amount;r.c=ci;r.a=amount;r.d=date;save();render();return;}
+  if(ds.editU!==undefined){const i=+ds.editU,u=U[i];if(!u)return;const name=prompt("債務名稱",u[1]);if(name===null)return;const group=prompt("分類",u[0]);if(group===null)return;const total=Math.round(Number(prompt("總欠款金額",u[3]))),remaining=Math.round(Number(prompt("目前剩餘金額",u[2])));if(!(total>0)||remaining<0||remaining>total)return alert("金額設定不正確");const baseRemaining=remaining+upd(i);UALL+=total-u[3];UTOT+=baseRemaining-u[2];u[0]=group;u[1]=name;u[2]=baseRemaining;u[3]=total;save();render();return;}
+  if(ds.editExtra){const x=EXTRA.find(z=>z.id===ds.editExtra);if(!x)return;const name=prompt("提醒名稱",x.name);if(name===null)return;const amount=Math.round(Number(prompt("金額",x.a)));if(!(amount>0))return alert("金額需大於 0");const date=prompt("到期日期（YYYY-MM-DD）",x.d);if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert("日期格式錯誤");const detail=prompt("備註",x.detail||"");if(detail===null)return;x.name=name;x.a=amount;x.d=date;x.detail=detail;EXTRA.sort((a,b)=>a.d.localeCompare(b.d));save();render();return;}
+  if(ds.trendMode){trendMode=ds.trendMode;render();return;}
+  if(b.id==="notifyToggle"){
+   if(notifyOn){notifyOn=false;save();render();return;}
+   if(!("Notification" in window)){alert("此瀏覽器不支援網頁通知；仍可在額外提醒頁面查看到期項目。");return;}
+   Notification.requestPermission().then(p=>{if(p==="granted"){notifyOn=true;save();checkExtraNotifications();render();}else alert("尚未取得通知權限，請在瀏覽器設定中允許此頁面的通知。");});return;
+  }
+  if(b.id==="xiamuSave"){
+   const a=Math.round(+document.getElementById("xiamuAmount").value),d=document.getElementById("xiamuDate").value||TODAY;
+   if(!(a>0)){alert("請輸入有效的繳款金額。");return;}if(a>extraBalance()){alert("金額超過剩餘金額。");return;}
+   (extraLogs.xiamu=extraLogs.xiamu||[]).push({d:d,a:a});save();render();return;
+  }
+  if(ds.starSave){
+   const key=ds.starSave,idx=U.findIndex(u=>u[1]===STARN[key]);
+   if(idx<0)return;
+   const amount=Math.round(+document.getElementById(key+"Amount").value),date=document.getElementById(key+"Date").value||TODAY,remaining=U[idx][2]-upd(idx);
+   if(!(amount>0)){alert("請輸入有效的還款金額。");return;}if(amount>remaining){alert("還款金額不可超過本金剩餘金額。");return;}
+   (up[idx]=up[idx]||[]).push({d:date,a:amount});save();render();return;
+  }
+  if(ds.starDel){
+   const [key,j]=ds.starDel.split("|"),idx=U.findIndex(u=>u[1]===STARN[key]);
+   if(idx>=0){up[idx].splice(+j,1);save();render();}return;
+  }
+  if(ds.xdel!==undefined){extraLogs.xiamu.splice(+ds.xdel,1);save();render();return;}
+  if(ds.ek){if(extraPaid[ds.ek])delete extraPaid[ds.ek];else extraPaid[ds.ek]=TODAY;save();render();return;}
+  if(b.id==="moreExtra"){shown+=20;render();return;}
+ if(ds.u!==undefined){uo=uo==+ds.u?-1:+ds.u;render();return;}
+ if(ds.us!==undefined||ds.uf!==undefined){const i=+(ds.us!==undefined?ds.us:ds.uf),rest=U[i][2]-upd(i);let a=ds.uf!==undefined?rest:Math.round(+document.getElementById("ua").value);if(!(a>0))return;a=Math.min(a,rest);const dv=document.getElementById("ud").value||TODAY;(up[i]=up[i]||[]).push({d:dv,a:a});uo=-1;save();render();return;}
+ if(ds.ud!==undefined){const p=ds.ud.split("|");up[p[0]].splice(+p[1],1);save();render();return;}
+ if(b.dataset.k){const k=b.dataset.k;if(paid[k])delete paid[k];else paid[k]=TODAY;save();render();}
+ else if(b.dataset.f!==undefined){flt=+b.dataset.f;shown=10;uo=-1;if(flt>=100)tab=2;else if(tab==2&&flt>=0)tab=0;render();}
+ else if(b.id=="t0"||b.id=="t1"||b.id=="t2"||b.id=="t3"||b.id=="t4"||b.id=="t5"){tab=+b.id[1];shown=10;if(tab!=2&&flt>=100)flt=-1;if(tab==2&&flt>=0&&flt<100)flt=-1;if(tab==3)flt=-1;render();}
+ else if(b.id=="more"){shown+=20;render();}
+});
+emptyState();render();
+setInterval(checkExtraNotifications,60000);
+</script></body></html>
