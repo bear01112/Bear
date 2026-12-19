@@ -119,9 +119,12 @@ body{background:radial-gradient(ellipse at 50% 0%,#254c72 0%,#0b2036 48%,#061321
 <div class="two"><div class="late">逾期未繳<b id="late"></b></div><div>本月還要繳<b id="mon"></b></div></div>
 <p class="un" id="un"></p></div>
 <div class="cloudbar" id="cloudBar">
- <span class="status" id="cloudStatus">雲端同步：尚未登入</span>
- <button id="cloudGoogle">使用 Google 帳號登入／同步</button>
- <button id="sheetConnect" class="secondary" type="button">連結我的 Google 試算表</button><button id="sheetPush" class="secondary" type="button">同步到試算表</button><button id="sheetPull" class="secondary" type="button">從試算表載入</button><button id="cloudLogout" class="secondary" style="display:none">登出</button>
+  <span class="status" id="cloudStatus">正式同步功能請使用 Apps Script 版本</span>
+  <button id="goAppsScript" type="button">開啟正式版（可連結試算表）</button>
+  <button id="sheetConnect" class="secondary" type="button" style="display:none">連結我的 Google 試算表</button>
+  <button id="sheetPush" class="secondary" type="button" style="display:none">同步到試算表</button>
+  <button id="sheetPull" class="secondary" type="button" style="display:none">從試算表載入</button>
+  <button id="cloudLogout" class="secondary" style="display:none">登出</button>
 </div>
 <div id="lock"></div>
 <div class="hsbc" id="hs"></div>
@@ -399,4 +402,26 @@ document.addEventListener("click",e=>{
 });
 emptyState();render();
 setInterval(checkExtraNotifications,60000);
+</script>
+<script>
+(function () {
+  var url = 'https://script.google.com/macros/s/AKfycbyp72Aa-jgeAzJLmQtgfSEjphiemRCyRJnmw83epJVwFKkCsXnYsj2_OZciCtidsyKzsg/exec';
+
+  var btn = document.getElementById('goAppsScript');
+  if (btn) {
+    btn.onclick = function () {
+      window.open(url, '_blank');
+    };
+  }
+
+  ['sheetConnect', 'sheetPush', 'sheetPull'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.onclick = function (e) {
+        e.preventDefault();
+        window.open(url, '_blank');
+      };
+    }
+  });
+})();
 </script></body></html>
